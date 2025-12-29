@@ -1,0 +1,35 @@
+DaysToDraw = Param("Days to Lookback", 3, 1, 10, 1);
+LineColor = ParamColor("Line Color", colorRed);
+
+// Identify Day Transitions
+newDay = Day() != Ref(Day(), -1);
+dayCount = Cum(newDay);
+lastDayIdx = LastValue(dayCount);
+
+// Get Daily High/Low
+DailyH = TimeFrameGetPrice("H", inDaily, 0);
+DailyL = TimeFrameGetPrice("L", inDaily, 0);
+
+// Drawing Loop
+for( i = 0; i < BarCount; i++ ) 
+{
+    // Only draw if the day is within our lookback range
+    if( newDay[i] AND dayCount[i] > (lastDayIdx - DaysToDraw) ) 
+    {
+        startBar = i;
+        
+        // Find the end of this day
+        endBar = i + 1; 
+        while( endBar < BarCount - 1 AND NOT newDay[endBar] ) 
+        {
+            endBar++;
+        }
+        
+        // Plot the High and Low lines for this day's segment
+        Plot( LineArray(startBar, DailyH[i], endBar, DailyH[i]), "", LineColor, styleThick | styleNoRescale );
+        Plot( LineArray(startBar, DailyL[i], endBar, DailyL[i]), "", LineColor, styleThick | styleNoRescale );
+    }
+}
+
+// Vertical Day Separators (Dashed lines to match image)
+Plot(newDay, "", colorGrey40, styleHistogram | styleOwnScale | styleNoLabel | styleDashed);
